@@ -2,6 +2,10 @@
 
 Turn a UV map into an editable Resolume Arena Advanced Output preset. Choose a mapper, open an image, check the overlay, and export the XML. Open the exported preset in Arena’s Advanced Output window.
 
+## What this is and isn't
+
+This is an experimental tool I use to handle complex polygon UV maps. It is not battle-tested in professional settings. Use at your own risk.
+
 | Mapper | Use it for | How it works |
 | --- | --- | --- |
 | [Polygon mapper](https://depereovr.github.io/resolume-uv-tracer/) | Filled islands on a transparent or solid background | Traces each island’s outer edge into a polygon slice. Lower the edge tolerance for detail or raise it for fewer vertices. Interior holes export filled. |
