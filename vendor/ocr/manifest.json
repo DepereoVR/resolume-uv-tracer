@@ -1,0 +1,62 @@
+{
+  "pyodide.js": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js",
+    "sha256": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+    "bytes": 14913
+  },
+  "pyodide.asm.js": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.asm.js",
+    "sha256": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+    "bytes": 1255688
+  },
+  "pyodide.asm.wasm": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.asm.wasm",
+    "sha256": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+    "bytes": 10105545
+  },
+  "python_stdlib.zip": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/python_stdlib.zip",
+    "sha256": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16",
+    "bytes": 2360737
+  },
+  "pyodide-lock.json": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide-lock.json",
+    "sha256": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+    "bytes": 112205
+  },
+  "pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32.whl",
+    "sha256": "43eab147a9355385a99eeac18fb577d4af2fe4bd0bbd23d3ba3ddb92e72c2815",
+    "bytes": 987254
+  },
+  "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl",
+    "sha256": "ebb61241d962b98b21597d7ce43b67668a6d5bab3acec4fbe958657320d7cd08",
+    "bytes": 3061133
+  },
+  "opencv_python-4.10.0.84-cp312-cp312-pyodide_2024_0_wasm32.whl": {
+    "url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/opencv_python-4.10.0.84-cp312-cp312-pyodide_2024_0_wasm32.whl",
+    "sha256": "fae5731bfaa3590eefd92b70fb78a090882031f31905451230b2804e3d576800",
+    "bytes": 11435963
+  },
+  "lib.js": {
+    "url": "https://cdn.jsdelivr.net/npm/tesseract-wasm@0.11.0/dist/lib.js",
+    "sha256": "ed6b39d775484081affa3d21bf491f705673c2a3fd616b2f7bce9020ed8eba13",
+    "bytes": 97684
+  },
+  "tesseract-core.wasm": {
+    "url": "https://cdn.jsdelivr.net/npm/tesseract-wasm@0.11.0/dist/tesseract-core.wasm",
+    "sha256": "3822dc6ee83d507f2bd2f83b97a3dd5dabf3ea71a9836d951602c9054615137e",
+    "bytes": 1839004
+  },
+  "tesseract-core-fallback.wasm": {
+    "url": "https://cdn.jsdelivr.net/npm/tesseract-wasm@0.11.0/dist/tesseract-core-fallback.wasm",
+    "sha256": "94d9ce820d31a75814d0b4e5d099405b8738b11633bcef8c0d078a53b2b1ded2",
+    "bytes": 1808229
+  },
+  "eng.traineddata.gz": {
+    "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz",
+    "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+    "bytes": 2952873
+  }
+}
