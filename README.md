@@ -1,17 +1,28 @@
 # Contour Studio
 
-A browser-based UV mask tracer for Resolume Arena. Open index.html directly, choose a raster image and switch between Source and Overlay. The static files also work on GitHub Pages from the root of main. There are no runtime dependencies, network calls or build steps.
+Turn a UV map into an editable Resolume Arena Advanced Output preset. Choose a mapper, open an image, check the overlay, and export the XML. Open the exported preset in Arena’s Advanced Output window.
 
-## Tracing
+| Mapper | Use it for | How it works |
+| --- | --- | --- |
+| [Polygon mapper](https://depereovr.github.io/resolume-uv-tracer/) | Filled islands on a transparent or solid background | Traces each island’s outer edge into a polygon slice. Lower the edge tolerance for detail or raise it for fewer vertices. Interior holes export filled. |
+| [Rectangle mapper](https://depereovr.github.io/resolume-uv-tracer/rectangles.html) | Checkerboard stage maps labelled with slice names, positions and dimensions | Reads high-contrast English labels such as `640, 208 // 480 x 480`. Each match becomes a regular rectangular slice. Review the editable table for missed labels or misread digits. |
 
-Four-connected foreground regions become clockwise pixel-edge contours. Corner-only contact keeps islands separate. Edge tolerance simplifies both arcs of each closed outline using Ramer–Douglas–Peucker distances in source pixels. Zero retains every pixel-edge turn. Minimum island area filters small regions before export. Automatic detection uses alpha for transparent masks and brightness for opaque masks or translucent faces with opaque dark outlines. Override detection and threshold if islands merge or disappear.
+The rectangle mapper recognizes upright labels and 90° turns in either direction. Width and height follow the slice axes. Left and top locate its rotated footprint. Click a slice to select it, middle-drag to pan, or use **Pan / grab** and drag with the left button. **Reset view** restores the centered fit. Set a separate virtual output size to scale the layout while preserving the input coordinates.
 
-The prototype targets filled UV masks. Shared foreground edges merge into one region. Interior holes export filled and the preview reports them. Strong simplification can cut across narrow concavities. Inspect the overlay before export.
+## Running it
 
-## Arena export
+**GitHub Pages:** Open either mapper in a current desktop browser. The polygon mapper uses JavaScript and Canvas. The rectangle mapper downloads its OCR engine and English model on demand and processes the image in a browser worker. Your UV image stays on your computer.
 
-Each island becomes one native Polygon under a single virtual screen, using the Arena 7.29 preset structure. Input and output contours share pixel coordinates, winding and vertex order. Both rectangles describe the contour bounds. Image dimensions set the composition texture and virtual output size.
+**Local Windows version:** Install 64-bit Python 3.10, download and extract this repository, then run `Start-Rectangle-Mapper.cmd`. The launcher installs the native OCR dependencies on first use and serves both mappers at [localhost](http://127.0.0.1:8358/rectangles.html). Keep the server window open while using it.
 
-For an import trial, use a spare Arena session or save your existing Advanced Output preset first. Open the generated XML from the Advanced Output preset menu. Check the polygon count, compare Input Selection and Output Transformation, and move one output vertex to confirm the slice is editable.
+## Dependencies and credits
 
-The independent implementation was informed by the supplied Arena preset and a review of [kpax-tools-mapping](https://github.com/adriaq/kpax-tools-mapping) at commit 837be32787ea863066ff7ce21406694eb0e4a5b4. KPAX provides a segmentation and PSD/SVG conversion workflow. This implementation traces raster masks directly into native polygon layers.
+- Polygon tracing uses an independent implementation of the Ramer–Douglas–Peucker simplification algorithm, credited to Urs Ramer, David Douglas and Thomas Peucker.
+- The rectangle reader uses [OpenCV](https://opencv.org/), [NumPy](https://numpy.org/) and [Pillow](https://python-pillow.org/) to isolate and prepare label images. [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) recognizes the text using English data distributed by [Tesseract.js](https://github.com/naptha/tessdata).
+- Browser OCR runs through [Pyodide](https://pyodide.org/) and Robert Knight’s [tesseract-wasm](https://github.com/robertknight/tesseract-wasm). The Windows server uses [tesserocr](https://github.com/sirfz/tesserocr).
+- The [KPAX mapping tools](https://github.com/adriaq/kpax-tools-mapping/tree/837be32787ea863066ff7ce21406694eb0e4a5b4), credited to [is-k-pax](https://github.com/is-k-pax), were reviewed as a workflow reference. Contour Studio implements its own tracer and exporter.
+- The XML templates were adapted from presets saved by Resolume Arena. The Obsidian Garden Rose and Furality Ultra maps supplied for testing guided development. The public rectangle demo uses an original two-screen layout.
+
+## AI disclosure
+
+DepereoVR specified the mapping workflow and provided test materials and feedback. OpenAI Codex assisted with implementation, documentation, and testing. The exported geometry is calculated from traced edges or recognized label values.
