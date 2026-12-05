@@ -11,9 +11,17 @@ The rectangle mapper recognizes upright labels and 90° turns in either directio
 
 ## Running it
 
-**GitHub Pages:** Open either mapper in a current desktop browser. The polygon mapper uses JavaScript and Canvas. The rectangle mapper downloads its OCR engine and English model on demand and processes the image in a browser worker. Your UV image stays on your computer.
+Open either mapper in a current desktop browser. Both work on GitHub Pages without an installer or a Windows command file. Your selected image stays on your device. The rectangle mapper downloads its text reader from this site on demand and runs it in a browser worker. GitHub Pages receives ordinary requests for site files.
 
-**Local Windows version:** Install 64-bit Python 3.10, download and extract this repository, then run `Start-Rectangle-Mapper.cmd`. The launcher installs the native OCR dependencies on first use and serves both mappers at [localhost](http://127.0.0.1:8358/rectangles.html). Keep the server window open while using it.
+<details>
+<summary>Security findings and optional Windows setup</summary>
+
+- **Hosted OCR.** The project serves its own copies of the OCR engine, WebAssembly modules, Python packages and English model. The browser policy limits the reader's network connections and scripts to this site's origin. The release records each dependency's upstream URL, size and SHA-256 checksum in the [OCR manifest](vendor/ocr/manifest.json). Using the hosted app still requires trusting the published site and its maintainers. Pinned dependencies need periodic security updates.
+- **Windows launcher.** Native OCR is optional. Running `Start-Rectangle-Mapper.cmd` executes Python with your Windows account's permissions. On first use it installs native packages into `local-results/ocr-runtime`. Some package versions are ranges, and the installer does not verify every wheel against a project-pinned checksum. It checks the English model's SHA-256 before saving it.
+- **Local service.** The launcher starts a server on `127.0.0.1:8358`. The browser sends the selected image to that process on your computer. The service limits individual requests to 32 MiB and 16,777,216 pixels. It lacks a fixed allowed Host value, a concurrent-job cap and a per-job timeout. Repeated requests can tie up CPU and memory. Close the server window when finished.
+- **To use native OCR.** Install 64-bit Python 3.10, extract the repository and run the launcher from that folder. The hosted mapper above requires none of these steps.
+
+</details>
 
 ## Dependencies and credits
 

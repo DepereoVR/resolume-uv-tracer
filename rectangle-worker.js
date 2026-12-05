@@ -1,9 +1,9 @@
 // Image bytes and recognized labels stay inside this worker.
-const runtimeRoot="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
-const modelURL="https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz";
+const runtimeRoot=new URL("vendor/ocr/",projectBase).href;
+const modelURL=new URL("eng.traineddata.gz",runtimeRoot).href;
 async function fetchOK(url){
   const response=await fetch(url);
-  if(!response.ok)throw Error("Could not load "+url.split("/").pop()+" ("+response.status+")");
+  if(!response.ok)throw Error("Could not load "+String(url).split("/").pop()+" ("+response.status+")");
   return response;
 }
 self.onmessage=async ({data:file})=>{
@@ -13,9 +13,9 @@ self.onmessage=async ({data:file})=>{
     importScripts(runtimeRoot+"pyodide.js");
     const [py,tess,model,source]=await Promise.all([
       loadPyodide({indexURL:runtimeRoot}),
-      import("https://cdn.jsdelivr.net/npm/tesseract-wasm@0.11.0/dist/lib.js"),
+      import(new URL("lib.js",runtimeRoot).href),
       fetchOK(modelURL).then(r=>new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
-      fetchOK("rectangle_ocr.py").then(r=>r.text())
+      fetchOK(new URL("rectangle_ocr.py",projectBase)).then(r=>r.text())
     ]);
     [engine]=await Promise.all([tess.createOCREngine(),py.loadPackage(["opencv-python","pillow"])]);
     engine.loadModel(model);engine.setVariable("tessedit_pageseg_mode","7");

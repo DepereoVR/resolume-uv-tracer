@@ -69,6 +69,7 @@ function render(){
   refresh();
 }
 const localOCR=location.hostname==="127.0.0.1" && location.port==="8358";
+if(localOCR) $("imagePrivacy").textContent="Your image stays on this device. The local Windows reader processes it.";
 let pendingWorker;
 async function readLabels(file){
   if(localOCR){
@@ -78,8 +79,12 @@ async function readLabels(file){
   }
   if(location.protocol==="file:")throw Error("Open the hosted mapper or run Start-Rectangle-Mapper.cmd for label recognition.");
   return new Promise((resolve,reject)=>{
-    const worker=new Worker("rectangle-worker.js");
-    function finish(callback,value){worker.terminate();pendingWorker=null;callback(value);}
+    // Blob workers inherit the creating document's CSP on static hosts.
+    const projectBase=new URL("./",location.href).href;
+    const bootstrap="const projectBase="+JSON.stringify(projectBase)+";importScripts(new URL('rectangle-worker.js',projectBase).href);";
+    const address=URL.createObjectURL(new Blob([bootstrap],{type:"text/javascript"}));
+    const worker=new Worker(address);
+    function finish(callback,value){worker.terminate();URL.revokeObjectURL(address);pendingWorker=null;callback(value);}
     pendingWorker=()=>finish(reject,new Error("Image replaced"));
     worker.onerror=e=>finish(reject,new Error(e.message||"Browser OCR failed to load."));
     worker.onmessage=({data})=>{
