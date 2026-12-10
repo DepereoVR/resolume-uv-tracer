@@ -40,7 +40,7 @@ from rectangle_ocr import assemble, read_lines
 from PIL import Image
 import numpy as np
 def read(line):
-    return read_tile(memoryview(line), line.shape[1], line.shape[0]), 0
+    return read_tile(memoryview(line), line.shape[1], line.shape[0])
 with Image.open("/tmp/input") as img:
     result=assemble(read_lines(read,np.asarray(img.convert("RGB"))))
 json.dumps(result)

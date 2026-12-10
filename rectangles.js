@@ -68,16 +68,9 @@ function render(){
   });
   refresh();
 }
-const localOCR=location.hostname==="127.0.0.1" && location.port==="8358";
-if(localOCR) $("imagePrivacy").textContent="Your image stays on this device. The local Windows reader processes it.";
 let pendingWorker;
 async function readLabels(file){
-  if(localOCR){
-    const response=await fetch("/recognize",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:file});
-    if(!response.ok)throw Error("The local label reader could not process this image.");
-    return response.json();
-  }
-  if(location.protocol==="file:")throw Error("Open the hosted mapper or run Start-Rectangle-Mapper.cmd for label recognition.");
+  if(location.protocol==="file:")throw Error("Open the hosted mapper to read labels.");
   return new Promise((resolve,reject)=>{
     // Blob workers inherit the creating document's CSP on static hosts.
     const projectBase=new URL("./",location.href).href;
@@ -113,13 +106,11 @@ async function load(getFile,label){
   finally{if(url)URL.revokeObjectURL(url);if(token===sequence){busy=false;render();}}
 }
 $("file").onchange=e=>{const f=e.target.files[0];if(f)load(()=>f,f.name);};
-if(!localOCR)$("example").textContent="Open example map";
 $("example").onclick=()=>load(async()=>{
-  let r=await fetch(localOCR?"/example.png":"rectangle-demo.png");
-  if(!r.ok && localOCR)r=await fetch("rectangle-demo.png");
-  if(!r.ok)throw Error("Example unavailable. Open an image from your computer.");
-  return r.blob();
-},localOCR?"Example map.png":"Stage layout.png");
+  const response=await fetch("rectangle-demo.png");
+  if(!response.ok)throw Error("Example unavailable. Open an image from your computer.");
+  return response.blob();
+},"Stage layout.png");
 for(const id of ["iw","ih","ow","oh","match"])$(id).oninput=refresh;
 for(const id of ["source","overlay"])$(id).onclick=()=>{overlay=id==="overlay";$("source").setAttribute("aria-pressed",!overlay);$("overlay").setAttribute("aria-pressed",overlay);draw();};
 $("add").onclick=()=>{rows.push({name:"New slice",left:0,top:0,width:1,height:1,rotation:0});active=rows.length-1;render();$("rows").lastChild.querySelector("input").focus();};
@@ -195,12 +186,9 @@ function rectangleXML(name,iw,ih,ow,oh,slices){
     const geometry=`<InputRect orientation="${inputAngle}">${input}</InputRect><OutputRect orientation="${outputAngle}">${output}</OutputRect><Warper><Params name="Warper"><ParamChoice name="Point Mode" default="PM_LINEAR" value="PM_LINEAR" storeChoices="0"/><Param name="Flip" T="UINT8" default="0" value="0"/></Params><BezierWarper controlWidth="4" controlHeight="4"><vertices>${grid.join("")}</vertices></BezierWarper><Homography><src>${output}</src><dst>${output}</dst></Homography></Warper>`;
     return sliceTemplate.replace("{id}",base+i+1).replace("<rect-geometry />",()=>geometry).replace("{label}",()=>escapeXML(r.name));
   });
-  const shell=arenaShell.replace(/<CurrentCompositionTextureSize[^>]+\/>/,`<CurrentCompositionTextureSize width="${iw}" height="${ih}"/>`)
-    .replaceAll("{width}",ow).replaceAll("{height}",oh).replace("{screenId}",base).replace("{title}",()=>escapeXML(name));
-  return '<?xml version="1.0" encoding="utf-8"?>\n'+shell.replace("<polygon-slot />",()=>layers.join("\n"));
+  return makeArenaXML(name,iw,ih,ow,oh,base,layers);
 }
 $("export").onclick=()=>{
-  const name=title+" - rectangles",xml=rectangleXML(name,num("iw"),num("ih"),num("ow"),num("oh"),rows);
-  const url=URL.createObjectURL(new Blob([xml],{type:"application/xml"})),a=document.createElement("a");
-  a.href=url;a.download=name+".xml";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const name=title+" - rectangles";
+  downloadArenaXML(name,rectangleXML(name,num("iw"),num("ih"),num("ow"),num("oh"),rows));
 };

@@ -71,9 +71,7 @@ for (const id of ["source","overlay"]) el(id).onclick=()=>{
 };
 el("export").onclick=()=>{
   const title=name.replace(/\.[^.]+$/,"")+" - UV map";
-  const xml=makePreset(title,original.width,original.height,polygons);
-  const url=URL.createObjectURL(new Blob([xml],{type:"application/xml"})), a=document.createElement("a");
-  a.href=url; a.download=title+".xml"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  downloadArenaXML(title,makePreset(title,original.width,original.height,polygons));
 };
 // A synthetic faceted iris exercises concave, triangular and curved boundaries.
 const demo=document.createElement("canvas"); demo.width=960; demo.height=600;

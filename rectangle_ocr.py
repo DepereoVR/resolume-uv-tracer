@@ -1,13 +1,7 @@
 """Read high-contrast label plaques from checkerboard UV layouts."""
-from pathlib import Path
 import re
-import sys
-
-RUNTIME = Path(__file__).resolve().parent / "local-results" / "ocr-runtime"
-sys.path.insert(0, str(RUNTIME))
 import cv2
 import numpy as np
-from PIL import Image
 
 def plaques(rgb, light):
     mask = (rgb.min(2) > 220) if light else (rgb.max(2) < 32)
@@ -41,18 +35,18 @@ def read_lines(read, rgb):
                     scale = min(5,max(1,46/(b-a)))
                     line=cv2.resize(line,None,fx=scale,fy=scale,interpolation=cv2.INTER_CUBIC)
                     line=cv2.copyMakeBorder(line,12,12,14,14,cv2.BORDER_CONSTANT,value=255)
-                    text,confidence = read(line)
+                    text = read(line)
                     text=" ".join(text.split())
                     if light and not FULL.fullmatch(text) and any(c.isdigit() for c in text):
                         # A tighter crop can disambiguate the thin slash separators.
                         tight=cv2.resize(paper[a:b,:],None,fx=scale,fy=scale,interpolation=cv2.INTER_CUBIC)
-                        retry,score=read(np.pad(tight,12,constant_values=255))
+                        retry=read(np.pad(tight,12,constant_values=255))
                         retry=" ".join(retry.split())
-                        if FULL.fullmatch(retry): text,confidence=retry,score
+                        if FULL.fullmatch(retry): text=retry
                     if not text: continue
                     offset=float(a+b)/2
                     cx,cy=(x+(offset if rotated==-90 else w-offset),y+h/2) if rotated else (x+w/2,y+offset)
-                    words.append(dict(text=text,x=cx,y=cy,rot=rotated,light=light,conf=confidence,size=int(b-a)))
+                    words.append(dict(text=text,x=cx,y=cy,rot=rotated,size=int(b-a)))
     return words
 
 PAIR = r"(\d+)\s*(?:[,.;:]\s*|\s+)(\d+)"
@@ -71,12 +65,10 @@ def assemble(words):
         else:
             if re.search("[A-Za-z]",value): names.append(word)
     output=[]
-    def emit(label, values, anchors):
+    def emit(label, values, rotation):
         x,y,w,h=values
-        rotation=anchors[0]["rot"]
         if rotation: w,h=h,w
-        output.append(dict(name=label["text"] if label else "",left=x,top=y,width=w,height=h,rotation=rotation,
-                           confidence=min(word["conf"] for word in anchors+([label] if label else []))))
+        output.append(dict(name=label["text"] if label else "",left=x,top=y,width=w,height=h,rotation=rotation))
         if label: names.remove(label)
 
     for word, values in complete:
@@ -89,7 +81,7 @@ def assemble(words):
             if 0<along<=5*max(word["size"],n["size"]) and abs(across)<=max(6,word["size"]):
                 candidates.append((along+abs(across),n))
         label=min(candidates,key=lambda c:c[0])[1] if candidates else None
-        emit(label,values,[word])
+        emit(label,values,word["rot"])
 
     # Thin strips place position, name and dimensions in three separate plaques.
     for pos,xy in positions:
@@ -106,14 +98,6 @@ def assemble(words):
                     choices.append((score,size,wh,n))
         if choices:
             _,size,wh,label=min(choices,key=lambda c:c[0])
-            emit(label,xy+wh,[pos,size])
+            emit(label,xy+wh,pos["rot"])
             sizes.remove((size,wh))
     return sorted(output,key=lambda row:(row["top"],row["left"]))
-
-def recognize(image):
-    import tesserocr
-    with tesserocr.PyTessBaseAPI(path=str(RUNTIME),lang="eng",psm=tesserocr.PSM.SINGLE_LINE) as api:
-        def read(line):
-            api.SetImage(Image.fromarray(line))
-            return api.GetUTF8Text(), api.MeanTextConf()
-        return assemble(read_lines(read,np.asarray(image.convert("RGB"))))

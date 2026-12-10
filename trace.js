@@ -69,9 +69,6 @@ function simplify(points, tolerance) {
   return result.length>=3 ? result : simplify(points,tolerance/2);
 }
 
-function escapeXML(s) {
-  return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-}
 function makePreset(title, width, height, polygons) {
   const vertex=([x,y])=>`<v x="${x}" y="${y}"/>`;
   const base=Date.now(), layers=polygons.map((points,i)=>{
@@ -83,6 +80,5 @@ function makePreset(title, width, height, polygons) {
       + ["Input","Output"].map(k=>`<${k}Contour closed="1">${contour}</${k}Contour>`).join("");
     return arenaPolygon.replace("{id}",base+i+1).replace("{label}","Island "+String(i+1).padStart(3,"0")).replace("<geometry-slot />",geo);
   });
-  return '<?xml version="1.0" encoding="utf-8"?>\n'+arenaShell.replaceAll("{width}",width).replaceAll("{height}",height)
-    .replace("{screenId}",base).replace("<polygon-slot />",()=>layers.join("\n")).replace("{title}",()=>escapeXML(title));
+  return makeArenaXML(title,width,height,width,height,base,layers);
 }
